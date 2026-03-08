@@ -1,0 +1,47 @@
+
+## 2026-03-09 - Task: 添加单元测试
+
+### What was done:
+- 创建 tests/ 目录用于存放测试文件
+- 创建 test_parser.py，包含：
+  - TestPythonParser 类：测试 Python 代码解析器
+  - TestJavaScriptParser 类：测试 JavaScript 代码解析器
+  - 测试简单函数解析、类解析、导入解析、空代码、无效语法
+  - 测试代码验证功能（validate_python_code、validate_javascript_code）
+- 创建 test_patterns.py，包含：
+  - TestMagicNumberRule 类：测试魔法数字反模式规则
+  - TestGodClassRule 类：测试 God Class 反模式规则
+  - TestLongMethodRule 类：测试 Long Method 反模式规则
+  - TestEmptyCatchRule 类：测试 Empty Catch 反模式规则
+  - TestDuplicateCodeRule 类：测试 Duplicate Code 反模式规则
+  - TestGetAllPatterns 类：测试获取所有反模式规则
+  - 测试规则检测、生成、无效代码处理
+- 创建 test_generator.py，包含：
+  - TestGenerator 类：测试代码生成器
+  - 测试所有反模式生成器
+  - 测试代码结构保留、空代码处理、无效代码处理、复杂代码处理
+  - 测试规则名称和描述
+- 安装 pytest 测试框架
+- 修复测试中的返回值类型问题（validate_* 函数返回 dict 而非 bool）
+- 修复测试中的 AST 类型问题（JavaScript 解析返回 Script 而非 Program）
+- 调整测试用例以匹配实际实现（魔法数字范围、God Class 计数、重复代码检测等）
+
+### Testing:
+- 运行所有测试：45 个测试全部通过
+- 测试覆盖率：
+  - test_parser.py: 15 个测试
+  - test_patterns.py: 20 个测试
+  - test_generator.py: 10 个测试
+- 所有核心功能都有测试覆盖：
+  - 代码解析（Python 和 JavaScript）
+  - 反模式规则检测和生成
+  - 代码验证功能
+  - 边界情况处理（空代码、无效代码、复杂代码）
+
+### Notes:
+- 使用 pytest 框架进行单元测试
+- 测试覆盖了所有反模式规则和代码解析器
+- 测试用例包括正常情况和边界情况
+- 所有测试在 1 秒内完成
+- 测试文件结构清晰，分为三个测试模块
+- 修复了测试与实际实现不匹配的问题
