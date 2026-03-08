@@ -185,7 +185,7 @@ class EmptyCatchRule(AntiPatternRule):
     def __init__(self):
         super().__init__(
             name="empty-catch",
-            description("空 catch 块，忽略异常")
+            description="空 catch 块，忽略异常"
         )
 
     def detect_pattern(self, code: str) -> Dict[str, Any]:
@@ -235,7 +235,7 @@ class DuplicateCodeRule(AntiPatternRule):
     def __init__(self):
         super().__init__(
             name="duplicate-code",
-            description("代码重复，违反 DRY 原则")
+            description="代码重复，违反 DRY 原则"
         )
 
     def detect_pattern(self, code: str) -> Dict[str, Any]:

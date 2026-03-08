@@ -26,6 +26,21 @@
                 <option value="empty-catch">Empty Catch</option>
                 <option value="duplicate-code">Duplicate Code</option>
             </select>
+            <button id="helpBtn" style="margin-top: 10px;">Help</button>
+        </div>
+
+        <div id="patternDoc" class="doc-section" style="display: none;">
+            <h2>Pattern Documentation</h2>
+            <div id="docContent"></div>
+        </div>
+
+        <div class="history-section" id="historySection" style="display: none;">
+            <h2>History</h2>
+            <button id="loadHistoryBtn" style="margin-bottom: 10px;">Load History</button>
+            <button id="clearHistoryBtn" style="margin-bottom: 10px;">Clear All</button>
+            <div id="historyList" style="max-height: 300px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; background: #f9f9f9;">
+                <p style="color: #666;">No history yet</p>
+            </div>
         </div>
 
         <div class="action-section">
