@@ -3,12 +3,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from fastapi import Form
+from fastapi import Form, Response
 from pathlib import Path
 from src.parser import parse_python_code
 from src.js_parser import parse_javascript_code
 from src.patterns import get_all_patterns, MagicNumberRule, GodClassRule, LongMethodRule, EmptyCatchRule, DuplicateCodeRule
 from src.patterns_doc import PATTERNS
+from src.logger import logger
+from src.timeout import timeout
 from auth import register_user, login_user, get_current_user, verify_token
 from database import init_db, save_history, get_user_history, delete_history, delete_user_history
 
@@ -49,6 +51,14 @@ if static_dir.exists():
 templates_dir = Path(__file__).parent / "src" / "templates"
 templates = Jinja2Templates(directory=str(templates_dir))
 
+# 模板缓存优化
+from jinja2 import Environment, FileSystemLoader
+jinja_env = Environment(
+    loader=FileSystemLoader(str(templates_dir)),
+    autoescape=True,
+    cache_size=-1  # 缓存所有模板
+)
+
 # 初始化数据库
 init_db()
 
@@ -63,6 +73,7 @@ async def root(request):
 
 
 @app.get("/api/parse")
+@timeout(seconds=10)
 async def parse_code(code: str):
     """
     解析 Python 代码并返回 AST 信息
@@ -73,11 +84,14 @@ async def parse_code(code: str):
     Returns:
         AST 解析结果
     """
+    logger.info(f"Parsing Python code, length: {len(code)}")
     result = parse_python_code(code)
+    logger.info(f"Code parsing completed successfully")
     return result
 
 
 @app.get("/api/parse-js")
+@timeout(seconds=10)
 async def parse_js_code(code: str):
     """
     解析 JavaScript 代码并返回 AST 信息
@@ -88,7 +102,9 @@ async def parse_js_code(code: str):
     Returns:
         AST 解析结果
     """
+    logger.info(f"Parsing JavaScript code, length: {len(code)}")
     result = parse_javascript_code(code)
+    logger.info(f"JavaScript code parsing completed successfully")
     return result
 
 
@@ -121,6 +137,7 @@ async def get_pattern_doc(pattern_id: str):
 
 
 @app.get("/api/generate/magic-number")
+@timeout(seconds=30)
 async def generate_magic_number(code: str, user: str = Depends(get_current_user_from_token)):
     """
     生成魔法数字反模式代码
@@ -131,8 +148,10 @@ async def generate_magic_number(code: str, user: str = Depends(get_current_user_
     Returns:
         反模式代码
     """
+    logger.info(f"Generating magic-number pattern for user: {user}")
     rule = MagicNumberRule()
     result = rule.generate_anti_pattern(code)
+    logger.info(f"Magic-number generation completed successfully")
     return {
         "pattern": rule.name,
         "description": rule.description,
@@ -141,6 +160,7 @@ async def generate_magic_number(code: str, user: str = Depends(get_current_user_
 
 
 @app.get("/api/generate/god-class")
+@timeout(seconds=30)
 async def generate_god_class(code: str, user: str = Depends(get_current_user_from_token)):
     """
     生成 God Class 反模式代码
@@ -151,8 +171,10 @@ async def generate_god_class(code: str, user: str = Depends(get_current_user_fro
     Returns:
         反模式代码
     """
+    logger.info(f"Generating god-class pattern for user: {user}")
     rule = GodClassRule()
     result = rule.generate_anti_pattern(code)
+    logger.info(f"God-class generation completed successfully")
     return {
         "pattern": rule.name,
         "description": rule.description,
@@ -161,6 +183,7 @@ async def generate_god_class(code: str, user: str = Depends(get_current_user_fro
 
 
 @app.get("/api/generate/long-method")
+@timeout(seconds=30)
 async def generate_long_method(code: str, user: str = Depends(get_current_user_from_token)):
     """
     生成 Long Method 反模式代码
@@ -171,8 +194,10 @@ async def generate_long_method(code: str, user: str = Depends(get_current_user_f
     Returns:
         反模式代码
     """
+    logger.info(f"Generating long-method pattern for user: {user}")
     rule = LongMethodRule()
     result = rule.generate_anti_pattern(code)
+    logger.info(f"Long-method generation completed successfully")
     return {
         "pattern": rule.name,
         "description": rule.description,
@@ -181,6 +206,7 @@ async def generate_long_method(code: str, user: str = Depends(get_current_user_f
 
 
 @app.get("/api/generate/duplicate-code")
+@timeout(seconds=30)
 async def generate_duplicate_code(code: str, user: str = Depends(get_current_user_from_token)):
     """
     生成 Duplicate Code 反模式代码
@@ -191,8 +217,10 @@ async def generate_duplicate_code(code: str, user: str = Depends(get_current_use
     Returns:
         反模式代码
     """
+    logger.info(f"Generating duplicate-code pattern for user: {user}")
     rule = DuplicateCodeRule()
     result = rule.generate_anti_pattern(code)
+    logger.info(f"Duplicate-code generation completed successfully")
     return {
         "pattern": rule.name,
         "description": rule.description,
@@ -201,6 +229,7 @@ async def generate_duplicate_code(code: str, user: str = Depends(get_current_use
 
 
 @app.get("/api/generate/empty-catch")
+@timeout(seconds=30)
 async def generate_empty_catch(code: str, user: str = Depends(get_current_user_from_token)):
     """
     生成 Empty Catch 反模式代码
@@ -211,8 +240,10 @@ async def generate_empty_catch(code: str, user: str = Depends(get_current_user_f
     Returns:
         反模式代码
     """
+    logger.info(f"Generating empty-catch pattern for user: {user}")
     rule = EmptyCatchRule()
     result = rule.generate_anti_pattern(code)
+    logger.info(f"Empty-catch generation completed successfully")
     return {
         "pattern": rule.name,
         "description": rule.description,
@@ -362,6 +393,132 @@ async def delete_all_history(user: str = Depends(get_current_user_from_token), c
         "deleted": deleted,
         "message": f"已删除 {deleted} 条历史记录"
     }
+
+
+# 导出功能 API
+@app.get("/api/export/magic-number")
+async def export_magic_number(code: str, user: str = Depends(get_current_user_from_token)):
+    """
+    导出魔法数字反模式代码为 .py 文件
+
+    Args:
+        code: Python 代码字符串
+        user: 当前用户信息
+
+    Returns:
+        文件下载
+    """
+    rule = MagicNumberRule()
+    result = rule.generate_anti_pattern(code)
+    filename = f"anti_pattern_magic_number_{user}.py"
+    content = result
+    return Response(
+        content=content,
+        media_type="text/plain",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
+        }
+    )
+
+
+@app.get("/api/export/god-class")
+async def export_god_class(code: str, user: str = Depends(get_current_user_from_token)):
+    """
+    导出 God Class 反模式代码为 .py 文件
+
+    Args:
+        code: Python 代码字符串
+        user: 当前用户信息
+
+    Returns:
+        文件下载
+    """
+    rule = GodClassRule()
+    result = rule.generate_anti_pattern(code)
+    filename = f"anti_pattern_god_class_{user}.py"
+    content = result
+    return Response(
+        content=content,
+        media_type="text/plain",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
+        }
+    )
+
+
+@app.get("/api/export/long-method")
+async def export_long_method(code: str, user: str = Depends(get_current_user_from_token)):
+    """
+    导出 Long Method 反模式代码为 .py 文件
+
+    Args:
+        code: Python 代码字符串
+        user: 当前用户信息
+
+    Returns:
+        文件下载
+    """
+    rule = LongMethodRule()
+    result = rule.generate_anti_pattern(code)
+    filename = f"anti_pattern_long_method_{user}.py"
+    content = result
+    return Response(
+        content=content,
+        media_type="text/plain",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
+        }
+    )
+
+
+@app.get("/api/export/duplicate-code")
+async def export_duplicate_code(code: str, user: str = Depends(get_current_user_from_token)):
+    """
+    导出 Duplicate Code 反模式代码为 .py 文件
+
+    Args:
+        code: Python 代码字符串
+        user: 当前用户信息
+
+    Returns:
+        文件下载
+    """
+    rule = DuplicateCodeRule()
+    result = rule.generate_anti_pattern(code)
+    filename = f"anti_pattern_duplicate_code_{user}.py"
+    content = result
+    return Response(
+        content=content,
+        media_type="text/plain",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
+        }
+    )
+
+
+@app.get("/api/export/empty-catch")
+async def export_empty_catch(code: str, user: str = Depends(get_current_user_from_token)):
+    """
+    导出 Empty Catch 反模式代码为 .py 文件
+
+    Args:
+        code: Python 代码字符串
+        user: 当前用户信息
+
+    Returns:
+        文件下载
+    """
+    rule = EmptyCatchRule()
+    result = rule.generate_anti_pattern(code)
+    filename = f"anti_pattern_empty_catch_{user}.py"
+    content = result
+    return Response(
+        content=content,
+        media_type="text/plain",
+        headers={
+            "Content-Disposition": f"attachment; filename={filename}"
+        }
+    )
 
 
 if __name__ == "__main__":

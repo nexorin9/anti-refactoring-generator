@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const codeInput = document.getElementById('codeInput');
     const patternSelect = document.getElementById('patternSelect');
     const generateBtn = document.getElementById('generateBtn');
+    const exportBtn = document.getElementById('exportBtn');
     const resultCode = document.getElementById('resultCode');
     const helpBtn = document.getElementById('helpBtn');
     const patternDoc = document.getElementById('patternDoc');
@@ -82,6 +83,55 @@ document.addEventListener('DOMContentLoaded', function() {
             // 恢复按钮状态
             generateBtn.textContent = 'Generate Anti-Pattern Code';
             generateBtn.disabled = false;
+        }
+    });
+
+    // 实现导出按钮点击事件
+    exportBtn.addEventListener('click', async function() {
+        const code = codeInput.value.trim();
+        const pattern = patternSelect.value;
+
+        if (!code) {
+            alert('请输入代码！');
+            return;
+        }
+
+        const generatedCode = resultCode.textContent;
+        if (!generatedCode) {
+            alert('请先生成代码！');
+            return;
+        }
+
+        // 显示加载状态
+        exportBtn.textContent = 'Exporting...';
+        exportBtn.disabled = true;
+
+        try {
+            // 调用导出 API
+            const response = await fetch(`/api/export/${pattern}?code=${encodeURIComponent(code)}`);
+
+            if (response.ok) {
+                // 创建下载链接
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `anti_pattern_${pattern}.py`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            } else {
+                const error = await response.json();
+                alert('导出失败：' + (error.detail || '未知错误'));
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('导出失败：' + error.message);
+        } finally {
+            // 恢复按钮状态
+            exportBtn.textContent = 'Export Code';
+            exportBtn.disabled = false;
         }
     });
 
