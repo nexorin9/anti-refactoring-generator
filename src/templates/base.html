@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anti-Refactoring Generator</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Anti-Refactoring Generator</h1>
+        <p class="subtitle">Generate code that violates best practices for educational purposes</p>
+
+        <div class="input-section">
+            <h2>Input Code</h2>
+            <textarea id="codeInput" placeholder="Paste your code here..."></textarea>
+        </div>
+
+        <div class="options-section">
+            <h2>Anti-Pattern</h2>
+            <select id="patternSelect">
+                <option value="magic-number">Magic Number</option>
+                <option value="god-class">God Class</option>
+                <option value="long-method">Long Method</option>
+                <option value="empty-catch">Empty Catch</option>
+                <option value="duplicate-code">Duplicate Code</option>
+            </select>
+        </div>
+
+        <div class="action-section">
+            <button id="generateBtn">Generate Anti-Pattern Code</button>
+        </div>
+
+        <div class="result-section">
+            <h2>Generated Code</h2>
+            <pre><code id="resultCode" class="language-python"></code></pre>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
