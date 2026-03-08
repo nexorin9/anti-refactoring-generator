@@ -74,7 +74,7 @@ class GodClassRule(AntiPatternRule):
     def __init__(self):
         super().__init__(
             name="god-class",
-            description("类承担过多职责，违反单一职责原则")
+            description="类承担过多职责，违反单一职责原则"
         )
 
     def detect_pattern(self, code: str) -> Dict[str, Any]:
@@ -131,7 +131,7 @@ class LongMethodRule(AntiPatternRule):
     def __init__(self):
         super().__init__(
             name="long-method",
-            description("方法过长，违反单一职责原则")
+            description="方法过长，违反单一职责原则"
         )
 
     def detect_pattern(self, code: str) -> Dict[str, Any]:

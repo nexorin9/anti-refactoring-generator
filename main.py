@@ -5,6 +5,7 @@ from fastapi.templating import Jinja2Templates
 from pathlib import Path
 from src.parser import parse_python_code
 from src.js_parser import parse_javascript_code
+from src.patterns import get_all_patterns
 
 # 创建 FastAPI 应用实例
 app = FastAPI(
@@ -69,6 +70,17 @@ async def parse_js_code(code: str):
     """
     result = parse_javascript_code(code)
     return result
+
+
+@app.get("/api/patterns")
+async def get_patterns():
+    """
+    获取所有反模式规则列表
+
+    Returns:
+        反模式规则列表
+    """
+    return get_all_patterns()
 
 
 if __name__ == "__main__":
