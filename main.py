@@ -55,8 +55,7 @@ templates = Jinja2Templates(directory=str(templates_dir))
 from jinja2 import Environment, FileSystemLoader
 jinja_env = Environment(
     loader=FileSystemLoader(str(templates_dir)),
-    autoescape=True,
-    cache_size=-1  # 缓存所有模板
+    autoescape=True
 )
 
 # 初始化数据库

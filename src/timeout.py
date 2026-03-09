@@ -2,6 +2,7 @@ import asyncio
 from functools import wraps
 from typing import Callable, Any
 from src.logger import logger
+from fastapi import HTTPException
 
 
 def timeout(seconds: int = 30):
