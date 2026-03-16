@@ -1,5 +1,0 @@
-2026-03-09 07:26:13 - anti_refactoring - INFO - Test log message
-2026-03-09 09:27:36 - anti_refactoring - INFO - 测试日志记录功能
-2026-03-09 09:28:09 - anti_refactoring - ERROR - Function slow_function timed out after 1 seconds
-2026-03-09 09:33:49 - anti_refactoring - INFO - 测试日志记录
-2026-03-09 09:34:44 - anti_refactoring - ERROR - Function slow_function timed out after 1 seconds
